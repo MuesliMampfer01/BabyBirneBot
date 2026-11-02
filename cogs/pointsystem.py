@@ -4,6 +4,7 @@ from discord.ext import commands
 import sqlite3
 import os
 import math
+import random
 
 class Pointsystem(commands.Cog):
     def __init__(self, bot):
@@ -150,7 +151,7 @@ class Pointsystem(commands.Cog):
 
             await message.channel.send(embed=embed)
 
-    # --- SLASH COMMANDS ---
+    # --- COMMANDS ---
     @app_commands.command(name="points", description="Zeigt dein Level und deine Punkte an")
     @app_commands.checks.cooldown(1, 5.0, key=lambda i: i.guild_id or i.user.id)
     async def balance(self, interaction: discord.Interaction):
@@ -224,6 +225,38 @@ class Pointsystem(commands.Cog):
 
         embed.description = "\n".join(lines)
         await interaction.response.send_message(embed=embed)
+
+
+    @app_commands.command(name="daily", description="Bekomme täglich eine zufällige Menge an Punken")
+    @app_commands.checks.cooldown(1, 86400.0, key=lambda i: i.user.id)
+    async def daily(self, interaction: discord.Interaction):
+
+        reward_points = random.randint(500, 3500)
+
+        self.add_points(interaction.user.id, interaction.guild_id, reward_points)
+
+        embed = discord.Embed(
+            title="Daily", description=f"Du hast **+{reward_points:,} Punkte** als täglichen Bonus bekommen.",
+            color=discord.Color.dark_embed()
+        )
+        await interaction.response.send_message(embed=embed)
+
+    @daily.error
+    async def daily_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
+        if isinstance(error, app_commands.errors.CommandOnCooldown):
+            total_seconds = int(error.retry_after)
+            hours = total_seconds // 3600
+            minutes = (total_seconds % 3600) // 60
+
+            time_text = f"{hours} Std. und {minutes} Min." if hours > 0 else f"{minutes} Min."
+
+            await interaction.response.send_message(f"Die nächste tägliche Belohnung kannst du in **{time_text}** abholen.", ephemeral=True)
+
+        else:
+            raise error
+            
+        
+
 
 async def setup(bot):
     await bot.add_cog(Pointsystem(bot))
