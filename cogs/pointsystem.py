@@ -49,7 +49,7 @@ class Pointsystem(commands.Cog):
         
 
     def calc_level_reward(self, level):
-        return 100 + (level * 50)
+        return int(150 * (1.20 ** (level - 1)))
 
     def get_user_data(self, user_id, serv_id):
         with sqlite3.connect(self.db_path) as conn:
