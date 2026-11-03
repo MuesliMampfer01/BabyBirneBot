@@ -1,3 +1,4 @@
+import time
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -134,7 +135,14 @@ class Pointsystem(commands.Cog):
 
         user_id = message.author.id
         serv_id = message.guild.id
-    
+        now = time.time()
+
+        last_xp_time = self.xp_cooldowns.get((user_id, serv_id), 0)
+        if now - last_xp_time < 20:
+            return
+
+        self.xp_cooldowns[(user_id, serv_id)] = now
+
         xp_gained = 20
         leveled_up, old_level, new_level, bonus = self.add_xp(user_id, serv_id, xp_gained)
 
@@ -145,11 +153,12 @@ class Pointsystem(commands.Cog):
                 color=discord.Color.dark_embed()
             )
             embed.set_thumbnail(url=message.author.display_avatar.url)
-            
+
             if bonus > 0:
                 embed.add_field(name="Belohnung", value=f"+{bonus:,} Punkte", inline=False)
 
             await message.channel.send(embed=embed)
+
 
     # --- COMMANDS ---
     @app_commands.command(name="points", description="Zeigt dein Level und deine Punkte an")
