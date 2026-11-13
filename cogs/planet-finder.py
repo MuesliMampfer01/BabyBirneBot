@@ -11,7 +11,7 @@ class Planetfinder(commands.Cog):
         self.bot = bot
 
         base_dir = Path(__file__).resolve().parent.parent
-        model_path = base_dir / "data" / "exoplanet_model.pkl"
+        model_path = base_dir / "models" / "exoplanet_model.pkl"
         self.model = joblib.load(model_path)
 
         self.features = [
