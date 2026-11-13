@@ -5,12 +5,12 @@ import joblib
 import pandas as pd
 
 
-class Planetfinder(commands.cog):
+class Planetfinder(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.model = joblib.load("data/exoplanet_model.pkl")
 
-        self.features[
+        self.features = [
             "koi_period",
             "koi_duration",
             "koi_depth",
@@ -63,7 +63,7 @@ class Planetfinder(commands.cog):
         embed.add_field(name="Ergebnis", value= "**PLANET**" if is_planet else "**KEIN PLANET**")
         embed.add_field(name="KI-Sicherheit", value=f"**{confidence:.1f} %**", inline=True)
         embed.add_field(name="Radius", value=f"{prad}x Erde", inline=True)
-        embed.add_field(name="Umlaufzeit", value=f"{duration} Tage", inline=True)
+        embed.add_field(name="Umlaufzeit", value=f"{period} Tage", inline=True)
         embed.add_field(name="Helligkeitsabfall", value=f"{depth} ppm", inline=True)
         embed.add_field(name="Temperatur", value=f"{ptemp} K", inline=True)
 
