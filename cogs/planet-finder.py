@@ -3,12 +3,16 @@ from discord import app_commands
 from discord.ext import commands
 import joblib
 import pandas as pd
+from pathlib import Path
 
 
 class Planetfinder(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.model = joblib.load("data/exoplanet_model.pkl")
+
+        base_dir = Path(__file__).resolve().parent.parent
+        model_path = base_dir / "data" / "exoplanet_model.pkl"
+        self.model = joblib.load(model_path)
 
         self.features = [
             "koi_period",
