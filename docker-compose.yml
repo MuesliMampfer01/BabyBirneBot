@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   discord-bot:
-    build: .
+    image: ghcr.io/MuesliMampfer01/BabyBirneBot:latest
     container_name: discordbot
     restart: unless-stopped
     environment:
