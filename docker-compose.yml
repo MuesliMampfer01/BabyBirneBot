@@ -1,10 +1,10 @@
-version: '3.8'
-
 services:
   discord-bot:
-    image: ghcr.io/MuesliMampfer01/BabyBirneBot:latest
+    image: ghcr.io/mueslimampfer01/babybirnebot:latest
     container_name: discordbot
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
     environment:
       - TOKEN=${TOKEN}
       - CHANNEL=${CHANNEL}
@@ -14,7 +14,8 @@ services:
     volumes:
       - bot_data:/app/data
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
     networks:
       - default
       - shared-frog-net
@@ -23,13 +24,29 @@ services:
     image: ollama/ollama:latest
     container_name: ollama
     restart: unless-stopped
-    privileged: true
     volumes:
       - ollama_data:/root/.ollama
-    ports:
-      - 11434:11434
+    # ports:
+    #   - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     networks:
       - default
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=300
+      - WATCHTOWER_LABEL_ENABLE=true
 
 volumes:
   bot_data:
