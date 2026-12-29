@@ -109,7 +109,7 @@ class Gambling(commands.Cog):
             except ValueError:
                 await interaction.channel.send("Bitte gib eine gültige Zahl ein.")
 
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 await interaction.channel.send(f"Zeit abgelaufen! Die gesuchte Zahl war **{to_be_found}**.")
                 break
 
