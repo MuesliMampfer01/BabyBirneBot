@@ -1,6 +1,8 @@
+import random
+
 import discord
 from discord.ext import commands, tasks
-import random
+
 
 class Spam(commands.Cog):
     def __init__(self, bot):
@@ -26,7 +28,7 @@ class Spam(commands.Cog):
             else:
                 print(f"Keine Nachrichten in {channel.name} gefunden")
 
-        except Exception as e:
+        except discord.DiscordException as e:
             print(f"Fehler beim Senden: {e}")
 
     @commands.cooldown(1, 30, commands.BucketType.guild)

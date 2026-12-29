@@ -1,10 +1,12 @@
+import json
+import os
+import time
+
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
-import aiohttp
-import os
-import time
-import json
+
 
 class AI(commands.Cog):
     def __init__(self, bot):
@@ -77,7 +79,7 @@ class AI(commands.Cog):
                     if resp.status != 200:
                         error_text = await resp.text()
                         await message.edit(content=f"❌ **Ollama Fehler (Status {resp.status}):**\n```{error_text}```")
-                        if context_id in self.history and self.history[context_id]:
+                        if self.history.get(context_id):
                             self.history[context_id].pop()
                         return
 
@@ -116,11 +118,10 @@ class AI(commands.Cog):
 
                     await message.edit(content=f"{full_resp}\n\n*Generiert in {duration}s*")
 
-        except Exception as e:
+        except (aiohttp.ClientError, TimeoutError, json.JSONDecodeError, discord.DiscordException) as e:
             await interaction.followup.send(f"Verbindung verloren. Fehler: {e}")
-            if context_id in self.history and self.history[context_id]:
-                if self.history[context_id][-1]["role"] == "user":
-                    self.history[context_id].pop()
+            if self.history.get(context_id) and self.history[context_id][-1]["role"] == "user":
+                self.history[context_id].pop()
 
 async def setup(bot):
     await bot.add_cog(AI(bot))

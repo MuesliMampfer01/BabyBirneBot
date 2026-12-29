@@ -1,8 +1,10 @@
+import io
+
 import discord
+import qrcode
 from discord import app_commands
 from discord.ext import commands
-import qrcode
-import io
+
 
 class QRCodeGen(commands.Cog):
     def __init__(self, bot):
@@ -22,7 +24,7 @@ class QRCodeGen(commands.Cog):
             return
 
         elif url.startswith("http://"):
-            await interaction.response.send_message(f"**http://**-Links werden nicht angenommen! Bitte verwende **https://**")
+            await interaction.response.send_message("**http://**-Links werden nicht angenommen! Bitte verwende **https://**")
             return
 
         elif url.startswith("https://"):
@@ -58,8 +60,8 @@ class QRCodeGen(commands.Cog):
 
                 await interaction.followup.send(embed=qrcode_embed, file=file)
 
-            except Exception as e:
-                await interaction.followup.send(f"Es konnte kein QR Code generiert werden! Überprüfe die Richtigkeit deines Links und bitte verwende ausschließlich **https://**-Links")
+            except (discord.DiscordException, qrcode.exceptions.DataOverflowError, ValueError, OSError) as e:
+                await interaction.followup.send("Es konnte kein QR Code generiert werden! Überprüfe die Richtigkeit deines Links und bitte verwende ausschließlich **https://**-Links")
                 print(f"QR-Code Fehler: {e}")
 
         else:

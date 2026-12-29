@@ -1,5 +1,8 @@
-import discord
+import asyncio
 import os
+from pathlib import Path
+
+import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -9,23 +12,31 @@ intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 
+
+def _discover_cogs() -> list[str] | None:
+    cogs_dir = Path("./cogs")
+    if not cogs_dir.exists():
+        return None
+    return [p.name for p in cogs_dir.iterdir() if p.name.endswith(".py")]
+
+
 class Bot(commands.Bot):
     async def setup_hook(self):
-        if os.path.exists("./cogs"):
-            for filename in os.listdir("./cogs"):
-                if filename.endswith(".py"):
-                    try:
-                        await self.load_extension(f"cogs.{filename[:-3]}")
-                        print(f"Cog geladen: {filename}")
-                    except Exception as e:
-                        print(f"Fehler beim Laden von {filename}: {e}")
+        cog_files = await asyncio.to_thread(_discover_cogs)
+        if cog_files is not None:
+            for filename in cog_files:
+                try:
+                    await self.load_extension(f"cogs.{filename[:-3]}")
+                    print(f"Cog geladen: {filename}")
+                except commands.ExtensionError as e:
+                    print(f"Fehler beim Laden von {filename}: {e}")
         else:
             print("Kein 'cogs' Ordner gefunden!")
 
         try:
             synced = await self.tree.sync()
             print(f"{len(synced)} Slash-Commands erfolgreich synchronisiert.")
-        except Exception as e:
+        except discord.DiscordException as e:
             print(f"Fehler beim Syncen der Commands: {e}")
 
 bot = Bot(command_prefix="!", intents=intents)

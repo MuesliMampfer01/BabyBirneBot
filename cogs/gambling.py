@@ -1,11 +1,17 @@
 import asyncio
+import io
+import random
+from pathlib import Path
+
+import aiohttp
 import discord
-from discord.ext import commands
 from discord import app_commands
 from discord.app_commands import Choice
-import random
-import aiohttp
-import io
+from discord.ext import commands
+
+
+def _read_bytes(path: str) -> bytes:
+    return Path(path).read_bytes()
 
 
 class Gambling(commands.Cog):
@@ -112,9 +118,9 @@ class Gambling(commands.Cog):
     @commands.command(name="hirse",help="hirse")
     async def hirse(self,ctx):
         try:
-            with open("pics/hirsebrei-suess.png", "rb") as f:
-                pic = discord.File(f, filename="hirsebrei-suess.png")
-                await ctx.send(file=pic)
+            data = await asyncio.to_thread(_read_bytes, "pics/hirsebrei-suess.png")
+            pic = discord.File(io.BytesIO(data), filename="hirsebrei-suess.png")
+            await ctx.send(file=pic)
         except FileNotFoundError:
             await ctx.send("Bild nicht gefunden")
 
@@ -124,18 +130,20 @@ class Gambling(commands.Cog):
     async def frosch(self,ctx):
         async with ctx.typing():
             try:
-                async with aiohttp.ClientSession() as session:
-                    async with session.get(self.api_url) as resp:
-                        if resp.status == 200:
-                            data = await resp.read()
+                async with (
+                    aiohttp.ClientSession() as session,
+                    session.get(self.api_url) as resp,
+                ):
+                    if resp.status == 200:
+                        data = await resp.read()
 
-                            file_obj = io.BytesIO(data)
-                            file = discord.File(file_obj, filename="frosch.jpg")
+                        file_obj = io.BytesIO(data)
+                        file = discord.File(file_obj, filename="frosch.jpg")
 
-                            await ctx.reply("Quak! 🐸", file=file)
-                        else:
-                            await ctx.send("API FEHLER")
-            except Exception as e:
+                        await ctx.reply("Quak! 🐸", file=file)
+                    else:
+                        await ctx.send("API FEHLER")
+            except (aiohttp.ClientError, TimeoutError, discord.DiscordException) as e:
                 await ctx.reply(f"Fehler bei der Frosch-Suche: {e}")
 
 async def setup(bot):

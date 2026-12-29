@@ -1,11 +1,14 @@
+import contextlib
+import math
+import os
+import random
+import sqlite3
 import time
+
 import discord
 from discord import app_commands
 from discord.ext import commands
-import sqlite3
-import os
-import math
-import random
+
 
 class Pointsystem(commands.Cog):
     def __init__(self, bot):
@@ -28,11 +31,8 @@ class Pointsystem(commands.Cog):
                     """)
             
 
-            try:
-                    cursor.execute("ALTER TABLE serv_points ADD COLUMN xp INTEGER DEFAULT 0")
-            except sqlite3.OperationalError:
-            
-                pass
+            with contextlib.suppress(sqlite3.OperationalError):
+                cursor.execute("ALTER TABLE serv_points ADD COLUMN xp INTEGER DEFAULT 0")
 
             conn.commit()
 
@@ -75,7 +75,7 @@ class Pointsystem(commands.Cog):
                 SELECT xp, points FROM serv_points WHERE user_id = ? AND serv_id = ?
                 """, (user_id, serv_id))
             
-            current_xp, points = cursor.fetchone()
+            current_xp, _points = cursor.fetchone()
 
             old_level = self.calc_level(current_xp)
             new_xp = current_xp + amount

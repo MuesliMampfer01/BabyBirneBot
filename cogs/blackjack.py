@@ -1,8 +1,9 @@
-import discord 
+import random
+
+import discord
 from discord import app_commands
 from discord.ext import commands
-import random
-import asyncio
+
 
 class BlackjackView(discord.ui.View):
     def __init__(self, cog, interaction: discord.Interaction, bet: int, deck, player_hand, dealer_hand):
@@ -106,7 +107,7 @@ class Blackjack(commands.Cog):
 
         user_id = interaction.user.id
         serv_id = interaction.guild_id
-        xp, account = points_cog.get_user_data(user_id, serv_id)
+        _xp, account = points_cog.get_user_data(user_id, serv_id)
 
         if account < bet:
             await interaction.response.send_message(f"Nicht genug Punkte! Dein Kontostand: **{account:,}**", ephemeral=True)

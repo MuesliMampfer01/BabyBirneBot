@@ -1,7 +1,8 @@
 import aiohttp
 import discord
-from discord.ext import commands
 from discord import app_commands
+from discord.ext import commands
+
 
 class Weather(commands.Cog):
     def __init__(self, bot):
@@ -16,18 +17,20 @@ class Weather(commands.Cog):
 
         # Daten von FrogAPI abrufen
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(self.api_url, params={"city": city}) as resp:
-                    if resp.status == 404:
-                        await interaction.followup.send(f"Der Ort **{city}** wurde nicht gefunden.")
-                        return
-                    elif resp.status != 200:
-                        await interaction.followup.send("Die Wetter-API ist derzeit nicht erreichbar.")
-                        return
+            async with (
+                aiohttp.ClientSession() as session,
+                session.get(self.api_url, params={"city": city}) as resp,
+            ):
+                if resp.status == 404:
+                    await interaction.followup.send(f"Der Ort **{city}** wurde nicht gefunden.")
+                    return
+                elif resp.status != 200:
+                    await interaction.followup.send("Die Wetter-API ist derzeit nicht erreichbar.")
+                    return
 
-                    data = await resp.json()
+                data = await resp.json()
 
-        except Exception as e:
+        except (aiohttp.ClientError, TimeoutError, ValueError, discord.DiscordException) as e:
             await interaction.followup.send(f"Verbindungsfehler zur API: {e}")
             return
 

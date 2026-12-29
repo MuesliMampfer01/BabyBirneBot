@@ -1,7 +1,6 @@
 import aiohttp
 import discord
-from discord.ext import commands, tasks
-from discord.ext.commands.parameters import empty
+from discord.ext import commands
 
 
 class Systemcheck(commands.Cog):
@@ -13,14 +12,16 @@ class Systemcheck(commands.Cog):
     @commands.command(name="system", aliases=["sys"], help="Zeigt den aktuellen Ressourcenverbrauch des Servers an")
     async def system(self, ctx):
         try:
-            async with aiohttp.ClientSession() as session:
-               async with session.get(self.api_system_url) as resp:
-                   if resp.status == 200:
-                       data = await resp.json()
-                   else:
-                       await ctx.send("FrogAPI nicht erreichbar")
-                       return
-        except Exception as e:
+            async with (
+                aiohttp.ClientSession() as session,
+                session.get(self.api_system_url) as resp,
+            ):
+                if resp.status == 200:
+                    data = await resp.json()
+                else:
+                    await ctx.send("FrogAPI nicht erreichbar")
+                    return
+        except (aiohttp.ClientError, TimeoutError, ValueError, discord.DiscordException) as e:
             await ctx.send(f"Verbindungsfehler: {e}")
             return
 
